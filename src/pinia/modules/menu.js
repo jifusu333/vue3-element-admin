@@ -140,6 +140,10 @@ export const useMenus = defineStore('menu', () => {
       // 添加动态路由，由于只做了二级路由，所以需要将三级之后的children提到二级
       const arr = formatRoutes(filterRoutes)
       arr.forEach(route => router.addRoute(route))
+    } else {
+      // 如果获取菜单失败，只显示固定菜单
+      const menus = getFilterMenus(fixedRoutes)
+      setMenus(menus)
     }
   }
   return {

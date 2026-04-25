@@ -1,6 +1,7 @@
 export default {
   homepage: 'Homepage',
   dashboard: 'Dashboard',
+  profile: 'Profile',
   test: 'Test page',
   testList: 'List',
   testAdd: 'Add',

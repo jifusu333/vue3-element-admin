@@ -3,7 +3,7 @@
     <el-card class="profile-card">
       <template #header>
         <div class="card-header">
-          <span>个人中心</span>
+          <span>{{ $t('menu.profile') }}</span>
         </div>
       </template>
       <div class="profile-content">
@@ -17,7 +17,7 @@
             @click="handleAvatarUpload"
             class="avatar-upload-btn"
           >
-            更换头像
+            {{ $t('profile.changeAvatar') }}
           </el-button>
           <input
             type="file"
@@ -29,49 +29,60 @@
         </div>
         <div class="user-info">
           <el-form :model="userinfo" label-width="80px">
-            <el-form-item label="用户名">
+            <el-form-item label="{{ $t('profile.username') }}">
               <el-input v-model="userinfo.name" disabled />
             </el-form-item>
-            <el-form-item label="邮箱">
+            <el-form-item label="{{ $t('profile.email') }}">
               <el-input v-model="userinfo.email" disabled />
             </el-form-item>
-            <el-form-item label="角色">
+            <el-form-item label="{{ $t('profile.role') }}">
               <el-input v-model="userinfo.role" disabled />
             </el-form-item>
-            <el-form-item label="创建时间">
+            <el-form-item label="{{ $t('profile.createdAt') }}">
               <el-input v-model="userinfo.createdAt" disabled />
             </el-form-item>
           </el-form>
         </div>
         <div class="action-section">
           <el-button type="primary" @click="handleChangePassword">
-            修改密码
+            {{ $t('profile.changePassword') }}
           </el-button>
         </div>
       </div>
     </el-card>
 
     <!-- 修改密码对话框 -->
-    <el-dialog v-model="passwordDialogVisible" title="修改密码" width="400px">
+    <el-dialog
+      v-model="passwordDialogVisible"
+      :title="$t('profile.changePassword')"
+      width="400px"
+    >
       <el-form
         :model="passwordForm"
         :rules="passwordRules"
         ref="passwordFormRef"
       >
-        <el-form-item label="原密码" prop="oldPassword">
+        <el-form-item :label="$t('profile.oldPassword')" prop="oldPassword">
           <el-input v-model="passwordForm.oldPassword" type="password" />
         </el-form-item>
-        <el-form-item label="新密码" prop="newPassword">
+        <el-form-item :label="$t('profile.newPassword')" prop="newPassword">
           <el-input v-model="passwordForm.newPassword" type="password" />
         </el-form-item>
-        <el-form-item label="确认密码" prop="confirmPassword">
+        <el-form-item
+          :label="$t('profile.confirmPassword')"
+          prop="confirmPassword"
+        >
           <el-input v-model="passwordForm.confirmPassword" type="password" />
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="passwordDialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="submitPasswordForm">确定</el-button>
+          <el-button @click="passwordDialogVisible = false">
+            {{ $t('profile.cancel') }}
+          </el-button>
+          <el-button type="primary" @click="submitPasswordForm">
+            {{ $t('profile.confirm') }}
+          </el-button>
         </span>
       </template>
     </el-dialog>
