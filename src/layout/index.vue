@@ -123,12 +123,17 @@ export default defineComponent({
     }
     .top {
       background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border-radius: 0 0 8px 8px;
+      margin-bottom: 16px;
     }
     .main {
       flex: 1;
-      background: #f5f5f5;
-      padding: 16px;
+      background: #fff;
+      padding: 24px;
       overflow: auto;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
       &.pt0 {
         padding-top: 0;
       }
