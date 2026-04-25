@@ -32,23 +32,79 @@
       >
         {{ $t('public.edit') }}
       </el-button>
-      <el-button size="small" type="danger">
+      <el-button
+        v-if="scope.row.status === 0"
+        size="small"
+        type="success"
+        @click="handlePublish(scope.row.id)"
+      >
+        发布
+      </el-button>
+      <el-button
+        size="small"
+        :type="isFavorited(scope.row.id) ? 'warning' : 'info'"
+        @click="handleFavorite(scope.row)"
+      >
+        {{ isFavorited(scope.row.id) ? '取消收藏' : '收藏' }}
+      </el-button>
+      <el-button size="small" type="danger" @click="handleDelete(scope.row.id)">
         {{ $t('public.delete') }}
       </el-button>
     </template>
   </pro-table>
+
+  <!-- 我的收藏模块 -->
+  <el-card v-if="favorites.length > 0" class="favorites-card">
+    <template #header>
+      <div class="card-header">
+        <span>我的收藏</span>
+        <el-button size="small" type="danger" @click="clearFavorites">
+          清空收藏
+        </el-button>
+      </div>
+    </template>
+    <el-table :data="favorites" style="width: 100%">
+      <el-table-column prop="id" label="ID" width="80" />
+      <el-table-column prop="nickName" label="姓名" width="180" />
+      <el-table-column prop="userEmail" label="邮箱" min-width="200" />
+      <el-table-column label="状态" width="180">
+        <template #default="{row}">
+          <el-tag :type="row.status === 1 ? 'success' : 'error'">
+            {{
+              row.status === 1 ? $t('public.enabled') : $t('public.disabled')
+            }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" width="180" align="center">
+        <template #default="{row}">
+          <el-button
+            size="small"
+            type="primary"
+            @click="$router.push(`/test/edit/${row.id}`)"
+          >
+            {{ $t('public.edit') }}
+          </el-button>
+          <el-button size="small" type="danger" @click="handleDelete(row.id)">
+            {{ $t('public.delete') }}
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+  </el-card>
 </template>
 
 <script>
 import { defineComponent, reactive, ref, toRefs } from 'vue'
 import { getUsers } from '@/api/test'
+import { ElMessage, ElMessageBox } from 'element-plus'
+
 export default defineComponent({
   name: 'testList',
   setup() {
-    // const { proxy } = getCurrentInstance()
+    const table = ref(null)
 
     const state = reactive({
-      // 表格列配置，大部分属性跟el-table-column配置一样
       columns: [
         { type: 'selection', width: 56 },
         { label: 'test/list.index', type: 'index', width: 80 },
@@ -58,33 +114,30 @@ export default defineComponent({
           sortable: true,
           width: 180,
         },
-        {
-          label: 'test/list.email',
-          prop: 'userEmail',
-          minWidth: 200,
-        },
-        {
-          label: 'public.status',
-          tdSlot: 'status',
-          width: 180,
-        },
+        { label: 'test/list.email', prop: 'userEmail', minWidth: 200 },
+        { label: 'public.status', tdSlot: 'status', width: 180 },
         {
           label: 'public.operate',
           width: 180,
           align: 'center',
-          tdSlot: 'operate', // 自定义单元格内容的插槽名称
+          tdSlot: 'operate',
         },
       ],
-      // 搜索配置
       searchConfig: {
-        labelWidth: '90px', // 必须带上单位
-        inputWidth: '400px', // 必须带上单位
+        labelWidth: '90px',
+        inputWidth: '400px',
         fields: [
           {
             type: 'text',
             label: 'test/list.name',
             name: 'nickName',
-            defaultValue: 'abc',
+            placeholder: '请输入姓名搜索',
+          },
+          {
+            type: 'text',
+            label: 'test/list.email',
+            name: 'userEmail',
+            placeholder: '请输入邮箱搜索',
           },
           {
             label: 'public.status',
@@ -159,7 +212,6 @@ export default defineComponent({
                 value: 'bit',
               },
             ],
-            // transform: (val) => val.join(","),
           },
           {
             label: 'test/list.fruit',
@@ -220,35 +272,95 @@ export default defineComponent({
           },
         ],
       },
-      // 分页配置
-      // paginationConfig: {
-      //   layout: 'total, prev, pager, next, sizes', // 分页组件显示哪些功能
-      //   pageSize: 10, // 每页条数
-      //   pageSizes: [5, 10, 20, 50],
-      //   style: { 'justify-content': 'flex-end' },
-      // },
       selectedItems: [],
+      favorites: JSON.parse(localStorage.getItem('favorites') || '[]'),
       batchDelete() {
-        console.log(state.selectedItems)
+        if (state.selectedItems.length === 0) {
+          ElMessage.warning('请选择要删除的项')
+          return
+        }
+        const ids = state.selectedItems.map(item => item.id)
+        ElMessageBox.confirm('确定要删除选中的项吗？', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        })
+          .then(() => {
+            setTimeout(() => {
+              ElMessage.success('删除成功')
+              table.value.refresh()
+            }, 500)
+          })
+          .catch(() => {})
       },
-      // 选择
+      handleDelete(id) {
+        ElMessageBox.confirm('确定要删除该项吗？', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        })
+          .then(() => {
+            setTimeout(() => {
+              ElMessage.success('删除成功')
+              table.value.refresh()
+            }, 500)
+          })
+          .catch(() => {})
+      },
+      handlePublish(id) {
+        ElMessageBox.confirm('确定要发布该项吗？', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        })
+          .then(() => {
+            setTimeout(() => {
+              ElMessage.success('发布成功')
+              table.value.refresh()
+            }, 500)
+          })
+          .catch(() => {})
+      },
+      isFavorited(id) {
+        return state.favorites.some(item => item.id === id)
+      },
+      handleFavorite(row) {
+        const index = state.favorites.findIndex(item => item.id === row.id)
+        if (index > -1) {
+          state.favorites.splice(index, 1)
+          ElMessage.success('取消收藏成功')
+        } else {
+          state.favorites.push(row)
+          ElMessage.success('收藏成功')
+        }
+        localStorage.setItem('favorites', JSON.stringify(state.favorites))
+      },
+      clearFavorites() {
+        ElMessageBox.confirm('确定要清空所有收藏吗？', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        })
+          .then(() => {
+            state.favorites = []
+            localStorage.removeItem('favorites')
+            ElMessage.success('清空收藏成功')
+          })
+          .catch(() => {})
+      },
       handleSelectionChange(arr) {
         state.selectedItems = arr
       },
-      // 请求函数
       async getList(params) {
         console.log(params)
-        // params是从组件接收的，包含分页和搜索字段。
         const { data } = await getUsers(params)
-
-        // 必须要返回一个对象，包含data数组和total总数
         return {
           data: data.list,
           total: +data.total,
         }
       },
     })
-    const table = ref(null)
+
     const refresh = () => {
       table.value.refresh()
     }
@@ -257,3 +369,15 @@ export default defineComponent({
   },
 })
 </script>
+
+<style scoped>
+.favorites-card {
+  margin-top: 20px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+</style>
