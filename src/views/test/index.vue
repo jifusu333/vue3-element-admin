@@ -129,12 +129,6 @@ export default defineComponent({
         fields: [
           {
             type: 'text',
-            label: '搜索',
-            name: 'keyword',
-            placeholder: '请输入姓名或邮箱搜索',
-          },
-          {
-            type: 'text',
             label: 'test/list.name',
             name: 'nickName',
             placeholder: '请输入姓名搜索',
@@ -275,6 +269,12 @@ export default defineComponent({
             type: 'number',
             min: 0,
             max: 10,
+          },
+          {
+            type: 'text',
+            label: '搜索',
+            name: 'keyword',
+            placeholder: '请输入姓名或邮箱搜索',
           },
         ],
       },
