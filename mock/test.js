@@ -71,6 +71,12 @@ export default [
       if (userEmail) {
         list = list.filter(item => item.userEmail.includes(userEmail))
       }
+      if (req.body.keyword) {
+        const keyword = req.body.keyword
+        list = list.filter(item => 
+          item.nickName.includes(keyword) || item.userEmail.includes(keyword)
+        )
+      }
       if (status !== undefined) {
         list = list.filter(item => item.status === parseInt(status))
       }
