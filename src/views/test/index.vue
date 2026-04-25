@@ -129,6 +129,12 @@ export default defineComponent({
         fields: [
           {
             type: 'text',
+            label: '搜索',
+            name: 'keyword',
+            placeholder: '请输入姓名或邮箱搜索',
+          },
+          {
+            type: 'text',
             label: 'test/list.name',
             name: 'nickName',
             placeholder: '请输入姓名搜索',
@@ -288,7 +294,10 @@ export default defineComponent({
           .then(() => {
             setTimeout(() => {
               ElMessage.success('删除成功')
-              table.value.refresh()
+              // 模拟删除后刷新表格
+              if (table.value) {
+                table.value.refresh()
+              }
             }, 500)
           })
           .catch(() => {})
@@ -302,7 +311,10 @@ export default defineComponent({
           .then(() => {
             setTimeout(() => {
               ElMessage.success('删除成功')
-              table.value.refresh()
+              // 模拟删除后刷新表格
+              if (table.value) {
+                table.value.refresh()
+              }
             }, 500)
           })
           .catch(() => {})
