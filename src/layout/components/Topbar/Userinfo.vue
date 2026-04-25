@@ -58,8 +58,12 @@
     </div>
     <template #dropdown>
       <el-dropdown-menu>
-        <el-dropdown-item>{{ $t('topbar.center') }}</el-dropdown-item>
-        <el-dropdown-item>{{ $t('topbar.password') }}</el-dropdown-item>
+        <el-dropdown-item @click="goToProfile">
+          {{ $t('topbar.center') }}
+        </el-dropdown-item>
+        <el-dropdown-item @click="goToChangePassword">
+          {{ $t('topbar.password') }}
+        </el-dropdown-item>
         <lock-modal />
         <el-dropdown-item @click="logout">
           {{ $t('topbar.logout') }}
@@ -84,6 +88,16 @@ export default defineComponent({
 
     const { userinfo } = useUserinfo()
 
+    // 进入个人中心
+    const goToProfile = () => {
+      router.push('/profile')
+    }
+
+    // 进入修改密码页面
+    const goToChangePassword = () => {
+      router.push('/profile')
+    }
+
     // 退出
     const logout = () => {
       // 清除token
@@ -93,6 +107,8 @@ export default defineComponent({
 
     return {
       userinfo,
+      goToProfile,
+      goToChangePassword,
       logout,
     }
   },

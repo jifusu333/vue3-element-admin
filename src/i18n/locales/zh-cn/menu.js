@@ -1,6 +1,7 @@
 export default {
   homepage: '首页',
   dashboard: '工作台',
+  profile: '个人中心',
   test: '测试页面',
   testList: '列表',
   testAdd: '添加',

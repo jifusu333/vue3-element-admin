@@ -49,21 +49,51 @@ export default [
     url: '/api/test/users',
     method: 'post',
     timeout: 1000,
-    response: () => {
+    response: (req) => {
       // 响应内容
+      const { nickName, userEmail, status } = req.body
+      
+      // 生成模拟数据
+      let list = []
+      for (let i = 1; i <= 50; i++) {
+        list.push({
+          id: i,
+          nickName: `测试用户${i}`,
+          userEmail: `test${i}@example.com`,
+          status: i % 2,
+        })
+      }
+      
+      // 过滤数据
+      if (nickName) {
+        list = list.filter(item => item.nickName.includes(nickName))
+      }
+      if (userEmail) {
+        list = list.filter(item => item.userEmail.includes(userEmail))
+      }
+      if (req.body.keyword) {
+        const keyword = req.body.keyword
+        list = list.filter(item => 
+          item.nickName.includes(keyword) || item.userEmail.includes(keyword)
+        )
+      }
+      if (status !== undefined) {
+        list = list.filter(item => item.status === parseInt(status))
+      }
+      
+      // 分页
+      const page = req.body.page || 1
+      const pageSize = req.body.pageSize || 10
+      const start = (page - 1) * pageSize
+      const end = start + pageSize
+      const paginatedList = list.slice(start, end)
+      
       return {
         code: 200,
         message: '获取成功',
         data: {
-          'list|10': [
-            {
-              'id|+1': 1,
-              nickName: '@cname()',
-              userEmail: '@email()',
-              'status|1': [0, 1],
-            },
-          ],
-          'total|50-1000': 1,
+          list: paginatedList,
+          total: list.length,
         },
       }
     },

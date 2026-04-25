@@ -34,4 +34,23 @@ export default [
       },
     ],
   },
+  {
+    path: '/profile',
+    component: Layout,
+    name: 'Profile',
+    meta: {
+      title: 'menu.profile',
+    },
+    icon: 'el-icon-user',
+    children: [
+      {
+        path: '',
+        name: 'profile',
+        component: () => import('@/views/profile/index.vue'),
+        meta: {
+          title: 'menu.profile',
+        },
+      },
+    ],
+  },
 ]
